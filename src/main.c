@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+
 typedef enum {
   MODE_COMMAND,
   MODE_DATA,
@@ -102,10 +103,20 @@ void chip_init(void) {
 
 /* Converts a 16-bit RGB565 (5 bits for red, 6 for green, 5 for blue) into 32-bit RGBA (8-bit per channel) */
 uint32_t rgb565_to_rgba(uint16_t value) {
-  return 0xff000000  // Alpha
-         | ((value & 0x001f) << 19) // Blue
-         | ((value & 0x07e0) << 5) // Green
-         | ((value & 0xf800) >> 8); // Red
+  uint8_t r = (value >> 11) & 0x1F;
+  uint8_t g = (value >> 5)  & 0x3F;
+  uint8_t b = value & 0x1F;
+
+  // Расширяем цветовые каналы до 8 бит
+  r = (r << 3) | (r >> 2);
+  g = (g << 2) | (g >> 4);
+  b = (b << 3) | (b >> 2);
+
+  // Порядок RGBA для буфера Wokwi
+  return 0xFF000000UL |
+         ((uint32_t)b << 16) |
+         ((uint32_t)g << 8) |
+         r;
 }
 
 void chip_pin_change(void *user_data, pin_t pin, uint32_t value) {
